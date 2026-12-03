@@ -27,6 +27,9 @@ export { AnnotationService, annotationService } from './AnnotationService.js';
 // Serviço de adjudicação
 export { AdjudicatorService, adjudicatorService } from './AdjudicatorService.js';
 
+// Administração do cadastro (só administradores)
+export { AdminService, adminService } from './AdminService.js';
+
 // ============================================================================
 // METADATA DO MÓDULO
 // ============================================================================

@@ -267,6 +267,7 @@ npm run storybook         # http://127.0.0.1:6006 (opcional)
 | `*.bkp.kpc` (8 arquivos) | ✅ Removido | Backups de anotações |
 | `dataset/annotations/new/` | ✅ No `.gitignore` | Anotações em andamento |
 | `dataset/attributions.toml` | ✅ No `.gitignore` | Senhas hasheadas |
+| `dataset/kpc.db` | ✅ No `.gitignore` | Cadastro com senhas hasheadas |
 
 ### 🔍 Verificação final
 

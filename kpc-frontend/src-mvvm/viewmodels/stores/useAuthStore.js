@@ -10,6 +10,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { User } from '../../models/entities/User.js';
 import { AuthService } from '../../models/services/AuthService.js';
+import { SESSION_EXPIRED_EVENT } from '../../shared/http.js';
 
 const authService = new AuthService();
 
@@ -22,6 +23,8 @@ export const useAuthStore = create(
       isAuthenticated: false,
       user: null,
       token: null,
+      // administra usuários e atribuições (tela /admin); o backend confere
+      isAdmin: false,
       error: null,
       loading: false,
 
@@ -48,6 +51,7 @@ export const useAuthStore = create(
             isAuthenticated: true,
             user: userEntity,
             token,
+            isAdmin: response.is_admin === true,
             error: null,
             loading: false,
           });
@@ -81,9 +85,20 @@ export const useAuthStore = create(
           isAuthenticated: false,
           user: null,
           token: null,
+          isAdmin: false,
           error: null,
           loading: false,
         });
+      },
+
+      /**
+       * expireSession() — a API recusou o login salvo (HTTP 401): sai e
+       * avisa na tela de login. As rotas protegidas redirecionam sozinhas.
+       */
+      expireSession: () => {
+        if (!get().isAuthenticated) return;
+        get().logout();
+        set({ error: 'Sua sessão expirou. Entre novamente.' });
       },
 
       /**
@@ -134,6 +149,7 @@ export const useAuthStore = create(
           ? { username: state.user.username, token: state.user.token }
           : null,
         token: state.token,
+        isAdmin: state.isAdmin,
       }),
       onRehydrateStorage:
         () =>
@@ -150,3 +166,7 @@ export const useAuthStore = create(
     }
   )
 );
+
+window.addEventListener(SESSION_EXPIRED_EVENT, () => {
+  useAuthStore.getState().expireSession();
+});

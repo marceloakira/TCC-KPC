@@ -324,6 +324,7 @@ export const useTopicSelectionViewModel = () => {
     user,
     username,
     isAuthenticated,
+    isAdmin: authStore.isAdmin,
     
     // Estado de loading e erro
     loading: isLoading(),
@@ -340,7 +341,8 @@ export const useTopicSelectionViewModel = () => {
     onTopicChange: handleTopicChange,
     onConfirm: handleConfirm,
     onLogout: handleLogout,
-    
+    onOpenAdmin: () => navigate('/admin'),
+
     // Handlers de utilitários
     onRefresh: handleRefresh,
     onClearSelection: handleClearSelection,

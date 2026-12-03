@@ -40,6 +40,9 @@ export { useKeyphraseClustersViewModel } from './hooks/useKeyphraseClustersViewM
 // 5. Curação final de keyphrases
 export { useCuratedKeyphrasesViewModel } from './hooks/useCuratedKeyphrasesViewModel.js';
 
+// Administração do cadastro (só administradores)
+export { useAdminViewModel } from './hooks/useAdminViewModel.js';
+
 // ============================================================================
 // UTILITÁRIOS (Para exportações futuras)
 // ============================================================================

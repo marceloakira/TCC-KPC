@@ -18,6 +18,7 @@ import {
   KeyphraseClusteringView,
   KeyphraseClustersView,
   CuratedKeyphrasesView,
+  AdminView,
   MainLayout
 } from './views/index.js';
 
@@ -30,7 +31,8 @@ import {
   useTopicSelectionViewModel,
   useKeyphraseClusteringViewModel,
   useKeyphraseClustersViewModel,
-  useCuratedKeyphrasesViewModel
+  useCuratedKeyphrasesViewModel,
+  useAdminViewModel
 } from './viewmodels/index.js';
 
 // Tema Material-UI para consistência visual
@@ -83,6 +85,20 @@ function PrivateRoute({ children }) {
   return children;
 }
 
+/**
+ * AdminRoute - só administradores; os demais voltam aos tópicos.
+ * O backend confere o papel de novo em cada chamada.
+ */
+function AdminRoute({ children }) {
+  const isAdmin = useAuthStore((state) => state.isAdmin);
+
+  if (!isAdmin) {
+    return <Navigate to="/topics" replace />;
+  }
+
+  return children;
+}
+
 // ============================================================================
 // WRAPPER COMPONENTS CONECTANDO VIEWS COM VIEWMODELS
 // ============================================================================
@@ -103,6 +119,15 @@ function TopicSelectionPage() {
   const viewModel = useTopicSelectionViewModel();
   
   return <TopicSelectionView {...viewModel} />;
+}
+
+/**
+ * AdminPage - Conecta AdminView com useAdminViewModel
+ */
+function AdminPage() {
+  const viewModel = useAdminViewModel();
+
+  return <AdminView {...viewModel} />;
 }
 
 /**
@@ -293,6 +318,18 @@ function App() {
             } 
           />
           
+          {/* ADMINISTRAÇÃO DO CADASTRO - só administradores */}
+          <Route
+            path="/admin"
+            element={
+              <PrivateRoute>
+                <AdminRoute>
+                  <AdminPage />
+                </AdminRoute>
+              </PrivateRoute>
+            }
+          />
+
           {/* ROTA FALLBACK - Redireciona para login */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

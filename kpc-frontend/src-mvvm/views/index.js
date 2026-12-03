@@ -36,6 +36,9 @@ export { default as KeyphraseClustersView } from './pages/KeyphraseClustersView.
 // 5. Página de curação final
 export { default as CuratedKeyphrasesView } from './pages/CuratedKeyphrasesView.jsx';
 
+// Administração do cadastro (só administradores)
+export { default as AdminView } from './pages/AdminView.jsx';
+
 // ============================================================================
 // METADATA DO MÓDULO
 // ============================================================================

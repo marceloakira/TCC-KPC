@@ -33,6 +33,7 @@ yarn-error.log*
 pnpm-debug.log*
 
 kpc-backend/dataset/attributions.toml
+kpc-backend/dataset/kpc.db*
 kpc-backend/run.log
 kpc-backend/*.sqlite
 kpc-backend/*_ne.sql
@@ -49,3 +50,7 @@ kpc-backend/dataset/annotations/new/
 
 # Lockfiles de especificação
 .specify/*.lock
+
+# Deploy: dados e backups do servidor
+deploy/data/
+deploy/backups/

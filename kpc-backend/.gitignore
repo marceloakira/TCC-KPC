@@ -19,6 +19,7 @@ htmlcov/
 *.bak
 attributions.toml
 dataset/attributions.toml
+dataset/kpc.db*
 dataset/annotations/tests/
 node_modules
 yarn.lock

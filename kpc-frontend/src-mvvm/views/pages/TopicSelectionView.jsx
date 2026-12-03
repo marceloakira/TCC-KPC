@@ -11,7 +11,8 @@ import {
   Select,
   Typography,
   Alert,
-  CircularProgress
+  CircularProgress,
+  Button as MuiButton
 } from '@mui/material';
 import { MainLayout } from '../layouts/index.js';
 import { Button } from '../components/index.js';
@@ -23,11 +24,13 @@ const TopicSelectionView = ({
   loading,
   error,
   user,
-  
+  isAdmin,
+
   // Handlers
   onTopicChange,
   onConfirm,
   onLogout,
+  onOpenAdmin,
   
   // Props opcionais
   title = "Seleção de Tópico"
@@ -115,6 +118,11 @@ const TopicSelectionView = ({
       title={title}
       user={user}
       onLogout={onLogout}
+      actions={isAdmin && (
+        <MuiButton color="inherit" variant="outlined" size="small" onClick={onOpenAdmin}>
+          Administração
+        </MuiButton>
+      )}
       breadcrumbs={[
         { label: 'Home', href: '/' },
         { label: 'Seleção de Tópico' }

@@ -93,7 +93,9 @@ kpc-backend/
 │       │   ├── annotation.py    # Tasks, KeyphraseCurationFile, ClusterAnnotation
 │       │   ├── cluster.py       # ClusterSorting, KeyphraseClustering, Cluster
 │       │   ├── keyphrase.py     # Keyphrase, KeyphraseEmbeddings, KeyphraseSorting
-│       │   └── user_attribution.py # Leitura do attributions.toml
+│       │   ├── database.py      # Banco SQLite do cadastro (kpc.db) e importação do attributions.toml
+│       │   ├── user_admin.py    # Mudanças no cadastro (tela de administração e manage_users.py)
+│       │   └── user_attribution.py # Leitura do cadastro
 │       ├── components/          # Componentes ReactPy (interface web)
 │       │   ├── app.py           # App principal, rotas ReactPy
 │       │   ├── login.py         # Tela de login (ReactPy)
@@ -116,9 +118,11 @@ kpc-backend/
 │           ├── json_encoder.py  # Conversor numpy → Python nativo
 │           └── fixture.py       # Import de fixtures de teste
 ├── dataset/
-│   ├── attributions.toml        # 👤 Atribuições de usuários (IGNORADO pelo git)
-│   ├── attributions.template.toml # Template para attributions.toml
+│   ├── kpc.db                   # 👤 Cadastro: usuários, senhas e atribuições (IGNORADO pelo git)
+│   ├── attributions.toml        # Formato antigo do cadastro, importado no kpc.db na 1ª execução (IGNORADO)
+│   ├── attributions.template.toml # Exemplo do formato antigo
 │   ├── annotations/             # Anotações por usuário (.json e .kpc)
+│   │   ├── attributions.json    # Quem anota/adjudica cada tópico, sem senhas (versionado)
 │   │   ├── akira/
 │   │   ├── alexandre/
 │   │   ├── daired/
@@ -199,7 +203,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 pip install -e .                      # instala como pacote editável
 cp .env.template .env                 # configure suas variáveis
-cp dataset/attributions.template.toml dataset/attributions.toml
+python scripts/manage_users.py add admin --generate --admin   # primeiro usuário (cria dataset/kpc.db)
 git submodule update --init --recursive  # se for usar a interface ReactPy
 ```
 
@@ -288,7 +292,7 @@ A porta pode ser alterada definindo a variável `KPC_PORT` (ex.: `export KPC_POR
 
 O sistema utiliza **JWT (JSON Web Tokens)** com bcrypt para hash de senhas.
 
-- As senhas são armazenadas como hashes `$2b$` no `dataset/attributions.toml`.
+- As senhas são armazenadas como hashes `$2b$` no cadastro, `dataset/kpc.db` (SQLite).
 - O token JWT é gerado com `HS256` e expiração configurável (`ACCESS_TOKEN_EXPIRE_MINUTES`, padrão: 2880 min = 48h).
 - O cookie `Authorization` é do tipo `httponly`.
 - A **interface ReactPy** usa autenticação via cookie; a **API REST** pode usar `Authorization: Bearer <token>`.
@@ -300,7 +304,8 @@ Antes de tornar o repositório público, **verifique os seguintes pontos**:
 | Item | Status | Ação necessária |
 |------|--------|-----------------|
 | `.env` | ✅ No `.gitignore` | Contém `SECRET_KEY` e `OPENAI_API_TOKEN` — não versionar |
-| `dataset/attributions.toml` | ✅ No `.gitignore` | Contém hashes de senha reais |
+| `dataset/kpc.db` | ✅ No `.gitignore` | Cadastro com hashes de senha reais |
+| `dataset/attributions.toml` | ✅ No `.gitignore` | Formato antigo do cadastro, com hashes de senha |
 | `notebooks/token.json` | ✅ Removido do git | Continha token OAuth real do Google — **NUNCA versionar** |
 | `login_response.json` | ✅ Removido do git | Continha JWT real — **NUNCA versionar** |
 | `notebooks/attributions.json` | ✅ Removido do git | Contém mapeamento de anotadores |
@@ -335,7 +340,8 @@ As variáveis de ambiente são carregadas de `.env` pelo `python-dotenv`:
 | `SECURITY_ALGORITHM` | Algoritmo JWT | `HS256` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Expiração do token (minutos) | `2880` |
 | `DATASET_RELATIVE_PATH` | Caminho relativo para dataset | `dataset` |
-| `ATTRIBUTIONS_FILENAME` | Nome do arquivo de atribuições | `attributions.toml` |
+| `DATABASE_FILENAME` | Banco do cadastro, dentro do dataset | `kpc.db` |
+| `ATTRIBUTIONS_FILENAME` | Cadastro no formato antigo, importado se o banco não existe | `attributions.toml` |
 | `COOKIE_DOMAIN` | Domínio do cookie | `localhost` |
 | `COOKIE_PATH` | Path do cookie | `/` |
 | `CLUSTER_IDS_LENGTH` | Tamanho dos IDs de cluster | `33` |

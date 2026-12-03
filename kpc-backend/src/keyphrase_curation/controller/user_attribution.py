@@ -7,8 +7,7 @@ class UserAttributionController:
     '''
 
     def __init__(self):
-        attributions_file = config['attributions_filepath']
-        self.model = UserAttribution(attributions_file)
+        self.model = UserAttribution(config['database_filepath'])
 
     def get_topics(self, user: str = None):
         return self.model.get_topics(user)
@@ -37,6 +36,9 @@ class UserAttributionController:
 
     def get_annotation_profile(self, user, topic):
         return self.model.get_annotation_profile(user, topic)
+
+    def is_admin(self, user):
+        return self.model.is_admin(user)
 
     def validate_password(self, user, plain_password):
         return self.model.validate_password(user, plain_password)

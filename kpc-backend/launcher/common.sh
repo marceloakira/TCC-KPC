@@ -83,7 +83,9 @@ ensure_env_files() {
 
     ensure_secret_key "$PROJECT_ROOT/.env"
 
-    if [[ ! -f "$PROJECT_ROOT/dataset/attributions.toml" ]]; then
+    # cadastro: dataset/kpc.db, criado na primeira execução a partir do
+    # attributions.toml (aqui, o modelo com contas de exemplo)
+    if [[ ! -f "$PROJECT_ROOT/dataset/kpc.db" && ! -f "$PROJECT_ROOT/dataset/attributions.toml" ]]; then
         [[ -f "$PROJECT_ROOT/dataset/attributions.template.toml" ]] || die "Arquivo dataset/attributions.template.toml nao encontrado."
         cp "$PROJECT_ROOT/dataset/attributions.template.toml" "$PROJECT_ROOT/dataset/attributions.toml"
         warn "Arquivo dataset/attributions.toml criado a partir do template."
